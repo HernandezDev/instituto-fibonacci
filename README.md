@@ -65,7 +65,7 @@ npx wrangler secret delete MAILS_DESACTIVADOS
 
 Lo mismo se puede hacer desde el panel de Cloudflare: **Workers & Pages** → `fibonacci` → **Settings** → **Variables and Secrets**. Ahí se agrega `MAILS_DESACTIVADOS` como secreto con el valor `1`, o se borra.
 
-Mientras están desactivados, el registro y los pedidos de código muestran "El ingreso con email está pausado. Entrá con Google.". Google y el ingreso con contraseña siguen andando.
+Mientras están desactivados, el registro, "Olvidé mi contraseña" y la verificación del email muestran "Momentáneamente no podemos mandar emails, pero podés seguir ingresando con Google.". Google y el ingreso con contraseña de las cuentas ya verificadas siguen andando: lo que se corta es el envío de mails, no el ingreso con email.
 
 Si en producción no llegan los mails, revisá con `npx wrangler secret list` que no esté `MAILS_DESACTIVADOS`.
 

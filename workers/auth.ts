@@ -398,7 +398,7 @@ export function createAuth(
         if (mailsDesactivados(env) && RUTAS_CON_MAIL.includes(ctx.path)) {
           throw new APIError("SERVICE_UNAVAILABLE", {
             code: "MAILS_DESACTIVADOS",
-            message: "El ingreso con email está pausado. Entrá con Google.",
+            message: "Momentáneamente no podemos mandar emails, pero podés seguir ingresando con Google.",
           });
         }
         if (!productionURL && RECEPCION_PROXY.includes(ctx.path)) {
