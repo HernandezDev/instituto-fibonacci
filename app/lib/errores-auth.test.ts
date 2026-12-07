@@ -30,7 +30,7 @@ describe("mensajeDeErrorAuth", () => {
   });
 
   it("los mails desactivados muestran el mensaje del servidor", () => {
-    const message = "El ingreso con email está pausado. Entrá con Google.";
+    const message = "Momentáneamente no podemos mandar emails, pero podés seguir ingresando con Google.";
     expect(
       mensajeDeErrorAuth({ code: "MAILS_DESACTIVADOS", message, status: 503 }),
     ).toBe(message);
