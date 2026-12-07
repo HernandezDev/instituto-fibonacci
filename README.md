@@ -22,53 +22,6 @@ npm run dev
 
 La aplicación queda disponible en `http://localhost:5173`.
 
-### Vista previa de los mails
-
-Abrí las plantillas de mail en el navegador, sin mandar nada:
-
-```bash
-npm run email:dev
-```
-
-Queda disponible en `http://localhost:3001`, con un panel lateral para elegir cada plantilla. Se recarga sola al guardar. Para apagarla, `Ctrl + C`.
-
-Muestra los archivos de `workers/emails/plantillas/`, uno por mail. Cada plantilla trae sus datos de ejemplo en `PreviewProps`, que solo usa la vista previa:
-
-```tsx
-export default function CodigoVerificacion({ nombre, codigo }: Props) {
-  // ...
-}
-
-CodigoVerificacion.PreviewProps = { nombre: "Ana", codigo: "123456" } satisfies Props;
-```
-
-La barra de herramientas también tiene:
-
-- un chequeo de compatibilidad con los clientes de correo (Gmail, Outlook, etc.);
-- un chequeo de spam y un envío de prueba. Estos dos mandan el mail a la API de react.email: usalos solo con datos de ejemplo.
-
-Con `npm run dev`, la app no manda mails de verdad: cada mail queda guardado en `.wrangler/tmp/email/`, en texto y HTML.
-
-### Cortar los mails en producción
-
-Si alguien usa el registro para mandar mails a direcciones ajenas, se pueden cortar todos los mails sin desplegar.
-
-Hace falta tener sesión en Wrangler (`npx wrangler login`) con una cuenta que tenga acceso a la cuenta de Cloudflare del proyecto y permiso para editar el Worker `fibonacci`. También sirve un `CLOUDFLARE_API_TOKEN` con el permiso **Workers Scripts: Edit**. Sin eso, los comandos fallan con un error de autenticación o de permisos.
-
-```bash
-# Desactivar los mails (cuando lo pida, escribí 1)
-npx wrangler secret put MAILS_DESACTIVADOS
-
-# Volver a activarlos
-npx wrangler secret delete MAILS_DESACTIVADOS
-```
-
-Lo mismo se puede hacer desde el panel de Cloudflare: **Workers & Pages** → `fibonacci` → **Settings** → **Variables and Secrets**. Ahí se agrega `MAILS_DESACTIVADOS` como secreto con el valor `1`, o se borra.
-
-Mientras están desactivados, el registro, "Olvidé mi contraseña" y la verificación del email muestran "Momentáneamente no podemos mandar emails, pero podés seguir ingresando con Google.". Google y el ingreso con contraseña de las cuentas ya verificadas siguen andando: lo que se corta es el envío de mails, no el ingreso con email.
-
-Si en producción no llegan los mails, revisá con `npx wrangler secret list` que no esté `MAILS_DESACTIVADOS`.
-
 ## Scripts de base de datos
 
 Neon tiene dos ramas: `dev` (desarrollo y pruebas) y `production` (la que usa la app publicada). Cada script elige la rama según la variable de `.env` que lee:
@@ -137,6 +90,72 @@ No toca alumnos ni las materias que se cargaron desde el panel de administració
 
 Lo mismo que `db:seed:limpiar`, pero en **producción** y con confirmación. Es el paso para dejar producción sin datos de prueba antes del lanzamiento.
 
-## Estilos
+## Mails
 
-El estilo se resuelve con Panda CSS (ver `CLAUDE.md`).
+### Vista previa
+
+Abrí las plantillas de mail en el navegador, sin mandar nada:
+
+```bash
+npm run email:dev
+```
+
+Queda disponible en `http://localhost:3001`, con un panel lateral para elegir cada plantilla. Se recarga sola al guardar. Para apagarla, `Ctrl + C`.
+
+Muestra los archivos de `workers/emails/plantillas/`, uno por mail. Cada plantilla trae sus datos de ejemplo en `PreviewProps`, que solo usa la vista previa:
+
+```tsx
+export default function CodigoVerificacion({ nombre, codigo }: Props) {
+  // ...
+}
+
+CodigoVerificacion.PreviewProps = { nombre: "Ana", codigo: "123456" } satisfies Props;
+```
+
+La barra de herramientas también tiene:
+
+- un chequeo de compatibilidad con los clientes de correo (Gmail, Outlook, etc.);
+- un chequeo de spam y un envío de prueba. Estos dos mandan el mail a la API de react.email: usalos solo con datos de ejemplo.
+
+Con `npm run dev`, la app no manda mails de verdad: cada mail queda guardado en `.wrangler/tmp/email/`, en texto y HTML.
+
+### Cortarlos en producción
+
+Si alguien usa el registro para mandar mails a direcciones ajenas, se pueden cortar todos los mails sin desplegar.
+
+Hace falta tener sesión en Wrangler (`npx wrangler login`) con una cuenta que tenga acceso a la cuenta de Cloudflare del proyecto y permiso para editar el Worker `fibonacci`. También sirve un `CLOUDFLARE_API_TOKEN` con el permiso **Workers Scripts: Edit**. Sin eso, los comandos fallan con un error de autenticación o de permisos.
+
+```bash
+# Desactivar los mails (cuando lo pida, escribí 1)
+npx wrangler secret put MAILS_DESACTIVADOS
+
+# Volver a activarlos
+npx wrangler secret delete MAILS_DESACTIVADOS
+```
+
+Lo mismo se puede hacer desde el panel de Cloudflare: **Workers & Pages** → `fibonacci` → **Settings** → **Variables and Secrets**. Ahí se agrega `MAILS_DESACTIVADOS` como secreto con el valor `1`, o se borra.
+
+Mientras están desactivados, el registro, "Olvidé mi contraseña" y la verificación del email muestran "Momentáneamente no podemos mandar emails, pero podés seguir ingresando con Google.". Google y el ingreso con contraseña de las cuentas ya verificadas siguen andando: lo que se corta es el envío de mails, no el ingreso con email.
+
+Si en producción no llegan los mails, revisá con `npx wrangler secret list` que no esté `MAILS_DESACTIVADOS`.
+
+## Estilos (Panda CSS)
+
+Los estilos se escriben con [Panda CSS](https://panda-css.com/), dentro del mismo componente. Panda lee el código al compilar y genera un archivo CSS con las clases que se usan:
+
+```tsx
+import { css } from "styled-system/css";
+
+const estiloSaludo = css({
+  color: "heading",
+  mt: "2",
+  fontSize: { base: "sm", md: "md" },
+});
+
+<p className={estiloSaludo}>Hola</p>
+```
+
+- **Colores:** usar los roles (`bg`, `text`, `heading`, `primary`, `danger`, etc.) en vez de colores sueltos. Están definidos en `panda.config.ts`, junto con los demás tokens.
+- **`styled-system/`** lo genera Panda (`npm install` corre `panda codegen`) y no se commitea. Si cambiás `panda.config.ts`, corré `npx panda codegen`.
+- **Valores escritos en el código:** Panda no ve estilos armados mientras corre la app (por ejemplo, un color que llega por props). Para eso se usan variantes con `cva`, como en `app/components/Button.tsx`.
+
