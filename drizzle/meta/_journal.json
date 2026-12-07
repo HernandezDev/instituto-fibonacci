@@ -71,6 +71,20 @@
       "when": 1796340386433,
       "tag": "0009_classy_pestilence",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796673515793,
+      "tag": "0010_robust_blonde_phantom",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796673519969,
+      "tag": "0011_regla_sin_solapamiento",
+      "breakpoints": true
     }
   ]
 }
