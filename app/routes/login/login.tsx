@@ -32,11 +32,14 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   if (error) {
     // La contraseña es correcta pero falta confirmar el email: se manda un
     // código nuevo (el del registro puede haber vencido) y se pide ahí.
+    // Si el pedido falla (los mails están desactivados o el rate limit), se
+    // muestra acá: en `/verify-email` esperaría un código que no llega.
     if (error.code === "EMAIL_NOT_VERIFIED") {
-      await authClient.emailOtp.sendVerificationOtp({
+      const reenvio = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "email-verification",
       });
+      if (reenvio.error) return { error: mensajeDeErrorAuth(reenvio.error) };
       return redirect(`/verify-email?${new URLSearchParams({ email })}`);
     }
     return { error: mensajeDeErrorAuth(error) };

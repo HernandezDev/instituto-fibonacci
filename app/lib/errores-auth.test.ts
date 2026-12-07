@@ -29,6 +29,17 @@ describe("mensajeDeErrorAuth", () => {
     ).toBe(generico);
   });
 
+  it("los mails desactivados muestran el mensaje del servidor", () => {
+    const message = "El ingreso con email está pausado. Entrá con Google.";
+    expect(
+      mensajeDeErrorAuth({ code: "MAILS_DESACTIVADOS", message, status: 503 }),
+    ).toBe(message);
+    // Solo con el `code`: otro 503 no muestra el texto del servidor.
+    expect(mensajeDeErrorAuth({ message: "otra cosa", status: 503 })).toBe(
+      "No se pudo completar. Probá de nuevo.",
+    );
+  });
+
   it("sin código o con uno desconocido, un mensaje genérico", () => {
     expect(mensajeDeErrorAuth({ status: 500 })).toBe(
       "No se pudo completar. Probá de nuevo.",
