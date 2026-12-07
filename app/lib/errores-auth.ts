@@ -21,9 +21,16 @@ const MENSAJES = {
 const GENERICO = "No se pudo completar. Probá de nuevo.";
 
 // Lo que devuelve `authClient` en `error`.
-type ErrorDeAuth = { code?: string; status: number };
+type ErrorDeAuth = { code?: string; message?: string; status: number };
 
 export function mensajeDeErrorAuth(error: ErrorDeAuth) {
+  // Mails desactivados (MAILS_DESACTIVADOS, `workers/email.ts`): el registro y
+  // los pedidos de código responden 503 con un `code` propio, que no está en
+  // los de Better Auth. Se reconoce por el `code` y se muestra el mensaje del
+  // servidor, que dice qué hacer mientras dure la pausa.
+  if (error.status === 503 && error.code === "MAILS_DESACTIVADOS") {
+    return error.message || GENERICO;
+  }
   // El rate limit responde 429 sin `code`.
   if (error.status === 429) {
     return "Demasiados intentos. Esperá un minuto y probá de nuevo.";
