@@ -28,6 +28,9 @@ const catalogo = {
   // El profesor, sobre las materias que el admin le habilitó: verlas, ofrecerlas
   // o no (`profesor_materia.activo`) y ponerles precio.
   misMaterias: ["listar", "editar"],
+  // El profesor, sobre su horario semanal (`regla_disponibilidad`): verlo,
+  // sumar bloques y borrarlos.
+  misHorarios: ["listar", "editar"],
 } as const;
 
 export const ac = createAccessControl(catalogo);
@@ -42,6 +45,7 @@ export const roles = {
   }),
   profesor: ac.newRole({
     misMaterias: ["listar", "editar"],
+    misHorarios: ["listar", "editar"],
   }),
   alumno: ac.newRole({
     disponibilidad: ["listar"],

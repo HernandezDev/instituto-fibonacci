@@ -100,6 +100,11 @@ export const materiaReservable = and(
 // Las horas son de la zona horaria de su profesor (`user.zona_horaria`); al
 // calcular turnos se convierten con `AT TIME ZONE` usando esa columna. Un
 // profesor sin zona no ofrece turnos.
+// Reglas del negocio: el profesor elige la duración de sus clases (de 15
+// minutos a 4 horas, `regla_duracion_valida`), todas duran lo mismo y no se
+// pisan. Esas dos son exclusion constraints (`regla_misma_duracion` y
+// `regla_sin_solapamiento`), en una migración propia: Drizzle no tiene
+// `exclude()`. Como las horas son `time`, un bloque no cruza la medianoche.
 export const reglaDisponibilidad = pgTable(
   "regla_disponibilidad",
   {
@@ -116,6 +121,10 @@ export const reglaDisponibilidad = pgTable(
     index("regla_disponibilidad_profesor_idx").on(t.profesorId),
     check("dia_semana_valido", sql`${t.diaSemana} between 1 and 7`),
     check("rango_horario_valido", sql`${t.horaFin} > ${t.horaInicio}`),
+    check(
+      "regla_duracion_valida",
+      sql`${t.horaFin} - ${t.horaInicio} between interval '15 minutes' and interval '4 hours'`,
+    ),
   ],
 );
 

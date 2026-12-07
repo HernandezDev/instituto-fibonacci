@@ -1,0 +1,1 @@
+ALTER TABLE "regla_disponibilidad" ADD CONSTRAINT "regla_duracion_valida" CHECK ("regla_disponibilidad"."hora_fin" - "regla_disponibilidad"."hora_inicio" between interval '15 minutes' and interval '4 hours');
