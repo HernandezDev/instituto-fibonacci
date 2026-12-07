@@ -4,11 +4,11 @@ import { useActiveSection } from "../hooks/use-active-section";
 import { ButtonLink } from "~/components/Button";
 import { Logo } from "~/components/Logo";
 import { MobileMenu } from "./MobileMenu";
+import { useEffect, useState } from "react";
 
 const LINKS = [
   { id: "inicio", label: "Inicio" },
   { id: "como-funciona", label: "Cómo funciona" },
-  { id: "precios", label: "Precios" },
   { id: "contacto", label: "Contacto" },
 ];
 const SECTIONS = LINKS.map((link) => link.id);
@@ -90,7 +90,13 @@ const mobileLink = cva({
 });
 
 export function Header() {
-  const activeId = useActiveSection(SECTIONS);
+  const detectedId = useActiveSection(SECTIONS);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedId(null);
+  }, [detectedId]);
+  const activeId = selectedId ?? detectedId;
 
   return (
     <header className={header}>
@@ -102,6 +108,7 @@ export function Header() {
             <a
               key={id}
               href={`#${id}`}
+              onClick={() => setSelectedId(id)}
               className={desktopLink({ active: activeId === id })}
             >
               {label}
