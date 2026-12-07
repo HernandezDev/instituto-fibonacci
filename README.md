@@ -49,6 +49,26 @@ La barra de herramientas también tiene:
 
 Con `npm run dev`, la app no manda mails de verdad: cada mail queda guardado en `.wrangler/tmp/email/`, en texto y HTML.
 
+### Cortar los mails en producción
+
+Si alguien usa el registro para mandar mails a direcciones ajenas, se pueden cortar todos los mails sin desplegar.
+
+Hace falta tener sesión en Wrangler (`npx wrangler login`) con una cuenta que tenga acceso a la cuenta de Cloudflare del proyecto y permiso para editar el Worker `fibonacci`. También sirve un `CLOUDFLARE_API_TOKEN` con el permiso **Workers Scripts: Edit**. Sin eso, los comandos fallan con un error de autenticación o de permisos.
+
+```bash
+# Desactivar los mails (cuando lo pida, escribí 1)
+npx wrangler secret put MAILS_DESACTIVADOS
+
+# Volver a activarlos
+npx wrangler secret delete MAILS_DESACTIVADOS
+```
+
+Lo mismo se puede hacer desde el panel de Cloudflare: **Workers & Pages** → `fibonacci` → **Settings** → **Variables and Secrets**. Ahí se agrega `MAILS_DESACTIVADOS` como secreto con el valor `1`, o se borra.
+
+Mientras están desactivados, el registro y los pedidos de código muestran "El ingreso con email está pausado. Entrá con Google.". Google y el ingreso con contraseña siguen andando.
+
+Si en producción no llegan los mails, revisá con `npx wrangler secret list` que no esté `MAILS_DESACTIVADOS`.
+
 ## Scripts de base de datos
 
 Neon tiene dos ramas: `dev` (desarrollo y pruebas) y `production` (la que usa la app publicada). Cada script elige la rama según la variable de `.env` que lee:
