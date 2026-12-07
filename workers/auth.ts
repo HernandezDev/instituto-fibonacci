@@ -12,7 +12,11 @@ import { ac, roles } from "../app/shared/permisos";
 import { esPais, esZonaHoraria, FORMATOS_HORA } from "../app/shared/regional";
 import type { Db } from "./pg-client";
 import * as schema from "./db";
-import { enviarMail } from "./email";
+import {
+  enviarMail,
+  type InterruptorDeMails,
+  mailsDesactivados,
+} from "./email";
 import { armarMail } from "./emails/armar";
 import RecuperacionContrasena, {
   asunto as asuntoRecuperacion,
@@ -117,6 +121,22 @@ async function enviarCodigo(
   await enviarMail(env, { para, asunto, ...mail });
 }
 
+// Rutas que terminan mandando un código por mail (Better Auth 1.7.18): el
+// registro (`requireEmailVerification` manda el de verificación), los pedidos
+// de código del plugin `emailOTP` (verificación y recuperación, con su alias
+// viejo) y el reenvío de verificación del núcleo, que con
+// `overrideDefaultEmailVerification` también manda un código. Con los mails
+// desactivados responden 503: nadie se registra ni pide un código que no va a
+// llegar. `/sign-in/email` no manda mails (no hay `sendOnSignIn`), y cambiar
+// el email está apagado en el núcleo y en el plugin.
+const RUTAS_CON_MAIL = [
+  "/sign-up/email",
+  "/email-otp/send-verification-otp",
+  "/email-otp/request-password-reset",
+  "/forget-password/email-otp",
+  "/send-verification-email",
+];
+
 // Rol de toda cuenta nueva, con Google o con email.
 const ROL_POR_DEFECTO = "alumno";
 
@@ -150,7 +170,7 @@ export const conDatosRegionales = createMiddleware<{
 // Punto de entrada de `/api/auth/*`: atiende el request y corta cualquier
 // redirección a un sitio que no sea este ni una preview.
 export async function handleAuth(
-  env: Env & ProxyEnv,
+  env: Env & ProxyEnv & InterruptorDeMails,
   db: Db,
   request: Request,
   ejecucion: Ejecucion,
@@ -190,7 +210,7 @@ type Ejecucion = Pick<ExecutionContext, "waitUntil">;
 // `regionales` son el país y la zona de Cloudflare (`conDatosRegionales`), ya
 // validados; solo los pasa `/api/auth/*`.
 export function createAuth(
-  env: Env & ProxyEnv,
+  env: Env & ProxyEnv & InterruptorDeMails,
   db: Db,
   request: Request,
   ejecucion: Ejecucion,
@@ -374,6 +394,13 @@ export function createAuth(
       // Sin OAUTH_PROXY_PRODUCTION_URL no es una preview: producción (por el
       // dominio o por `workers.dev`) o local.
       before: createAuthMiddleware(async (ctx) => {
+        // `code` propio para que el cliente lo reconozca sin leer `message`.
+        if (mailsDesactivados(env) && RUTAS_CON_MAIL.includes(ctx.path)) {
+          throw new APIError("SERVICE_UNAVAILABLE", {
+            code: "MAILS_DESACTIVADOS",
+            message: "El ingreso con email está pausado. Entrá con Google.",
+          });
+        }
         if (!productionURL && RECEPCION_PROXY.includes(ctx.path)) {
           throw new APIError("NOT_FOUND");
         }
@@ -421,6 +448,12 @@ export function createAuth(
         // conexión de `withDb` ya cerrada.
         async sendVerificationOTP({ email, otp, type }) {
           if (!esTipoDeCodigo(type)) return;
+          // Las rutas ya responden 503 en `hooks.before`: esto cubre cualquier
+          // otro camino que llegue a mandar un código.
+          if (mailsDesactivados(env)) {
+            console.warn("Mails desactivados: no se envía el código", type);
+            return;
+          }
           ejecucion.waitUntil(
             enviarCodigo(env, email, type, otp).catch((error) => {
               console.error("No se pudo enviar el código", type, error);

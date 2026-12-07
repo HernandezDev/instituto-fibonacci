@@ -28,3 +28,18 @@ export async function enviarMail(env: Env, { para, asunto, html, texto }: Mail) 
   });
   return messageId;
 }
+
+// Interruptor para cortar todos los mails sin desplegar, por si alguien usa el
+// registro o "Olvidé mi contraseña" para mandar mails a direcciones ajenas. Es
+// el secreto del Worker MAILS_DESACTIVADOS: se prende con
+// `npx wrangler secret put MAILS_DESACTIVADOS` (valor 1) y se apaga con
+// `npx wrangler secret delete MAILS_DESACTIVADOS`. Va como secreto y no en
+// `vars` porque `wrangler deploy` reemplaza las `vars` y no toca los secretos.
+// No está en el `.env` ni en wrangler.jsonc, por eso no aparece en el `Env`
+// generado. Local y previews no lo tienen.
+export type InterruptorDeMails = { MAILS_DESACTIVADOS?: string };
+
+// Solo "1" lo prende: sin la variable o con cualquier otro valor, los mails
+// salen como siempre.
+export const mailsDesactivados = (env: InterruptorDeMails) =>
+  env.MAILS_DESACTIVADOS === "1";
