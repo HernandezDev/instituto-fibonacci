@@ -5,6 +5,7 @@ import { seo } from "~/lib/seo";
 import { ComoFuncionaCarrusel } from "./components/ComoFuncionaCarrusel";
 import { ContactoForm } from "./components/ContactoForm";
 import { Header } from "./components/LandingHeader";
+import { Link } from "react-router";
 
 export function meta() {
   return seo({
@@ -40,7 +41,20 @@ export default function Landing() {
             Clases particulares online, a tu ritmo
           </h1>
           <p className={css({ mt: "3", fontSize: "lg", color: "text" })}>
-            Conectamos estudiantes y profesores para coordinar clases y agendas en un solo lugar.
+            Conectamos estudiantes y profesores para coordinar clases y agendas en un solo lugar. 
+              <Link
+                to="/signup"
+                className={css({
+                  color: "primary",
+                  textUnderlineOffset: "4px",
+                  fontWeight: "medium",
+                  transitionProperty: "colors",
+                  transitionDuration: "150ms",
+                  _hover: { color: "primary/90" },
+                })}
+              >
+                {" "}Registrate.
+              </Link>
           </p>
         </section>
 

@@ -1,20 +1,30 @@
 import type { ReactNode } from "react";
 import { css } from "styled-system/css";
-
 import { Card, CardTitulo } from "./Card";
 import { DiagonalDashBackground } from "./DiagonalDashBackground";
+import { Logo } from "./Logo";
 
-// Pantallas de acceso (login, registro, código, recuperar la contraseña): una
-// `Card` centrada sobre el fondo de guiones de la landing, con el título como
-// `h1`.
 type Props = { titulo: string; children: ReactNode };
 
 export function PantallaDeAcceso({ titulo, children }: Props) {
   return (
     <>
       <DiagonalDashBackground />
-      {/* El fondo es una capa fija con `zIndex: 1` por encima de la página
-          (como en la landing): la card va arriba para que no la cruce. */}
+        <header
+          className={css({
+            position: "absolute",
+            top: "0",
+            left: "0",
+            right: "0",
+            zIndex: "3",
+            display: "flex",
+            justifyContent: "center",
+            px: "6",
+            py: "4",
+          })}
+        >
+          <Logo />
+        </header>
       <main
         className={css({
           position: "relative",
