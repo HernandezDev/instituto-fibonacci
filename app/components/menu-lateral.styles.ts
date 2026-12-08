@@ -18,17 +18,17 @@ export const menuLateralStyles = sva({
       _backdrop: { background: "black/50" },
     },
     panel: {
-      position: "fixed",
-      top: 0,
-      left: 0,
-      display: "flex",
-      flexDirection: "column",
-      height: "100dvh",
-      width: { base: "85vw", sm: "20rem" },
-      background: "bg",
-      color: "text",
-      boxShadow: "lg",
-    },
+          position: "fixed",
+          top: 0,
+          left: 0,
+          display: "flex",
+          flexDirection: "column",
+          height: "100dvh",
+          width: { base: "85vw", sm: "20rem" },
+          background: "bg",
+          color: "text",
+          boxShadow: "lg",
+        },
     header: {
       display: "flex",
       alignItems: "center",
@@ -56,5 +56,24 @@ export const menuLateralStyles = sva({
       _hover: { background: "bg.muted" },
       _currentPage: { background: "primary", color: "primary.text" },
     },
+  },
+  variants: {
+    side: {
+      left: {
+        panel: {
+          left: 0,
+          right: "auto",
+        },
+      },
+      right: {
+        panel: {
+          right: 0,
+          left: "auto",
+        },
+      },
+    },
+  },
+  defaultVariants: {
+    side: "left",
   },
 });

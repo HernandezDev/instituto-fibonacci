@@ -13,6 +13,7 @@ import { esRol, rolesDe, type Rol } from "~/shared/permisos";
 import type { Route } from "./+types/rol";
 import { SelectorDeRol } from "./components/SelectorDeRol";
 import { seccionesPara } from "./secciones";
+import { Logo } from "~/components/Logo";
 
 // Coincide con el breakpoint `lg` de Panda CSS.
 const CONSULTA_ESCRITORIO = "(min-width: 64rem)";
@@ -110,25 +111,27 @@ export default function PanelDeRol({ loaderData }: Route.ComponentProps) {
       )}
 
       <div className={css({ ml: { base: "0", lg: "20rem" } })}>
-        <header
-          className={css({
-            display: { base: "flex", lg: "none" },
-            alignItems: "center",
-            px: { base: "3", md: "6" },
-            py: "2",
-            borderBottom: "1px solid",
-            borderColor: "border",
-          })}
-        >
-          <Button
-            variant="icon"
-            className={css({ display: "inline-flex" })}
-            onClick={() => setAbierto(true)}
-            aria-label="Abrir menú"
-          >
-            <ListIcon size={24} weight="bold" />
-          </Button>
-        </header>
+      <header
+                className={css({
+                  display: { base: "flex", lg: "none" },
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  px: { base: "3", md: "6" },
+                  py: "2",
+                  borderBottom: "1px solid",
+                  borderColor: "border",
+                })}
+              >
+                <Logo />
+                <Button
+                  variant="icon"
+                  className={css({ display: "inline-flex" })}
+                  onClick={() => setAbierto(true)}
+                  aria-label="Abrir menú"
+                >
+                  <ListIcon size={24} weight="bold" />
+                </Button>
+              </header>
 
         {/* Acá React Router pinta la ruta hija que corresponda a la URL. */}
         <Outlet />

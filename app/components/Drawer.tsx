@@ -28,16 +28,17 @@ type DrawerProps = {
   sections?: DrawerSection[];
   /** Contenido libre (opcional); se muestra debajo de las secciones */
   children?: ReactNode;
+  side?: "left" | "right";
 };
 
 /* -------------------------------------------------------------------------- */
 /* 3. COMPONENTE                                                              */
 /* -------------------------------------------------------------------------- */
 
-export function Drawer({ open, onClose, title = "Menú", sections, children }: DrawerProps) {
+export function Drawer({ open, onClose, title = "Menú", sections, children, side = "right" }: DrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId(); // id único para aria-labelledby
-  const styles = menuLateralStyles();
+  const styles = menuLateralStyles({ side });
 
   // React → DOM: el <dialog> tiene su propio estado interno (atributo `open`)
   // que React no controla. Traducimos la prop `open` a llamadas imperativas.
@@ -59,6 +60,7 @@ export function Drawer({ open, onClose, title = "Menú", sections, children }: D
   return (
     <dialog
       ref={dialogRef}
+      data-side={side}
       className={styles.overlay}
       aria-labelledby={titleId}
       onClick={handleOverlayClick}
