@@ -167,8 +167,8 @@ export const turnos = new Hono<{ Bindings: Env }>()
   )
   // Agenda del usuario de la sesión como alumno: sus turnos que todavía no
   // terminaron (uno en curso sigue apareciendo), sin los cancelados, ordenados
-  // por hora. Misma forma que la respuesta de reservar. La del profesor va a
-  // ser `/agenda/profesor`, con su propio permiso.
+  // por hora. Misma forma que la respuesta de reservar. La del profesor es
+  // `/agenda/profesor`, con su propio permiso.
   .get("/agenda/alumno", conSesion({ agenda: ["alumno"] }), async (c) => {
     const filas = await c.var.db
       .select({
@@ -184,6 +184,30 @@ export const turnos = new Hono<{ Bindings: Env }>()
       .where(
         and(
           eq(turno.alumnoId, c.var.usuario.id),
+          ne(turno.estado, "cancelado"),
+          gt(turno.terminaEn, sql`now()`),
+        ),
+      )
+      .orderBy(asc(turno.iniciaEn));
+    return c.json(filas);
+  })
+  // Agenda del usuario de la sesión como profesor: lo mismo que la del alumno,
+  // pero con los turnos que le reservaron a él y el alumno de cada uno.
+  .get("/agenda/profesor", conSesion({ agenda: ["profesor"] }), async (c) => {
+    const filas = await c.var.db
+      .select({
+        id: turno.id,
+        inicio: turno.iniciaEn,
+        fin: turno.terminaEn,
+        alumno: { id: user.id, nombre: user.name },
+        materia: { id: materia.id, nombre: materia.nombre },
+      })
+      .from(turno)
+      .innerJoin(user, eq(user.id, turno.alumnoId))
+      .innerJoin(materia, eq(materia.id, turno.materiaId))
+      .where(
+        and(
+          eq(turno.profesorId, c.var.usuario.id),
           ne(turno.estado, "cancelado"),
           gt(turno.terminaEn, sql`now()`),
         ),

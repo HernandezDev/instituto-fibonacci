@@ -16,6 +16,7 @@ const SECCIONES_POR_ROL: Record<Rol, DrawerSection[]> = {
   profesor: [
     { label: "Mis materias", to: "/profesor/materias" },
     { label: "Mis horarios", to: "/profesor/horarios" },
+    { label: "Agenda", to: "/profesor/agenda" },
   ],
   admin: [
     { label: "Materias", to: "/admin/materias" },
