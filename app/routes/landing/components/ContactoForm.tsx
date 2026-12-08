@@ -5,9 +5,8 @@ import { stack, vstack } from "styled-system/patterns";
 import { Button } from "~/components/Button";
 import { CampoTexto } from "~/components/Campo";
 import { MensajeDeError } from "~/components/MensajeDeError";
-
-const DESTINO_CONTACTO = "contacto@fibonacci.com.ar";
-const LIMITE_PALABRAS = 400;
+import { contarPalabras, DESTINO_CONTACTO, ENDPOINT_POR_DEFECTO, LIMITE_PALABRAS, normalizarTextoPlano, recortarAPalabras } from "../lib/contacto";
+import { avisoExito, contadorEstilo, contenedorForm, controlTextarea, etiquetaTextarea, grupoTextarea } from "./ContactoForm.styles";
 
 export interface DatosContacto {
   nombre: string;
@@ -21,82 +20,9 @@ export interface ContactoFormProps {
   endpoint?: string;
 }
 
-function normalizarTextoPlano(valor: unknown): string {
-  if (typeof valor !== "string") return "";
-  return valor.replace(/\u0000/g, "").trim();
-}
-
-function contarPalabras(texto: string): number {
-  const limpio = normalizarTextoPlano(texto);
-  if (!limpio) return 0;
-  return limpio.split(/\s+/).filter(Boolean).length;
-}
-
-function recortarAPalabras(texto: string, maxPalabras: number): string {
-  const partes = texto.trim().split(/\s+/).filter(Boolean);
-  if (partes.length <= maxPalabras) return texto;
-  return partes.slice(0, maxPalabras).join(" ");
-}
-
-const contenedorForm = css({
-  position: "relative",
-  zIndex: "10",
-  layerStyle: "superficie.elevada",
-  rounded: "2xl",
-  p: { base: "5", md: "8" },
-  maxW: "720px",
-  mx: "auto",
-});
-
-const grupoTextarea = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "1",
-});
-
-const etiquetaTextarea = css({
-  textStyle: "detalle",
-  color: "heading",
-});
-
-const controlTextarea = css({
-  w: "full",
-  px: "4",
-  py: "2.5",
-  rounded: "lg",
-  borderWidth: "1px",
-  borderColor: "border",
-  bg: "bg",
-  color: "text",
-  resize: "vertical",
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "primary",
-    outlineOffset: "2px",
-  },
-  "&[aria-invalid=true]": {
-    borderColor: "danger",
-  },
-});
-
-const contadorEstilo = css({
-  textStyle: "detalle",
-  fontVariantNumeric: "tabular-nums",
-  textAlign: "right",
-});
-
-const avisoExito = css({
-  mt: "4",
-  p: "3",
-  rounded: "lg",
-  bg: "bg.muted",
-  color: "heading",
-  textStyle: "detalle",
-});
-
 export function ContactoForm({
   onEnviar,
-  endpoint = "/api/contacto",
+  endpoint = ENDPOINT_POR_DEFECTO,
 }: ContactoFormProps) {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -162,12 +88,15 @@ export function ContactoForm({
       return;
     }
 
-    setEnviando(true);
+setEnviando(true);
     try {
+      const asuntoNormalizado = String(payload.asunto || "Consulta desde la landing");
       const cuerpoSeguro: Record<string, string> = {
         nombre: String(payload.nombre),
         email: String(payload.email),
-        asunto: String(payload.asunto || "Consulta desde la landing"),
+        _replyto: String(payload.email),
+        asunto: asuntoNormalizado,
+        _subject: `[Instituto Fibonacci] ${asuntoNormalizado}`,
         mensaje: String(payload.mensaje),
         destinatario: DESTINO_CONTACTO,
       };
@@ -182,7 +111,10 @@ export function ContactoForm({
       } else {
         const res = await fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
           body: JSON.stringify(cuerpoSeguro),
         });
         if (!res.ok) {
