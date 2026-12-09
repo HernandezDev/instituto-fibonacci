@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
+import { css } from "styled-system/css";
 
 import { menuLateralStyles } from "./menu-lateral.styles";
 import type { DrawerSection } from "./Drawer";
@@ -20,15 +21,16 @@ export function MenúFijoLateral({
   const titleId = useId();
   const styles = menuLateralStyles();
 
-  // Se quito el titulo y se puso el logo en el header para otorgar navegabilidad
-  //       <h2 id={titleId} className={styles.title}>
-  //        {title}
-  //      </h2>
   return (
     <aside className={styles.panel} aria-labelledby={titleId}>
       <header className={styles.header}>
-          <Logo />
-
+        {/* En la pantalla se ve el logo, que además lleva a la landing. El
+            título queda solo para lectores de pantalla: es el nombre del menú
+            (`aria-labelledby`). */}
+        <Logo />
+        <h2 id={titleId} className={css({ srOnly: true })}>
+          {title}
+        </h2>
       </header>
 
       <div className={styles.body}>
