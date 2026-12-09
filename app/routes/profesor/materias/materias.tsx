@@ -111,7 +111,7 @@ export default function MisMaterias({ loaderData }: Route.ComponentProps) {
             ) : (
               <>
                 <p className={css({ mt: "1", textStyle: "detalle" })}>
-                  Poné el precio por turno, en pesos, y tocá +.
+                  Poné el precio por turno, en dólares (USD), y tocá +.
                 </p>
                 <ul className={vstack({ mt: "2", gap: "1", alignItems: "stretch" })}>
                   {paraOfrecer.map((m) => (

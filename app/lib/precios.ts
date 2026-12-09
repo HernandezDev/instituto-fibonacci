@@ -1,6 +1,6 @@
-const moneda = new Intl.NumberFormat("es-AR", {
+const moneda = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "ARS",
+  currency: "USD",
   maximumFractionDigits: 0,
 });
 
