@@ -2,6 +2,24 @@
 
 Documentación de React Router: <https://reactrouter.com/>
 
+## Presentación
+
+<details>
+<summary>Ver la presentación del final (10 diapositivas)</summary>
+
+![Diapositiva 1](docs/presentacion/01.jpg)
+![Diapositiva 2](docs/presentacion/02.jpg)
+![Diapositiva 3](docs/presentacion/03.jpg)
+![Diapositiva 4](docs/presentacion/04.jpg)
+![Diapositiva 5: Interfaces del sistema](docs/presentacion/05.jpg)
+![Diapositiva 6: Requisitos no funcionales](docs/presentacion/06.jpg)
+![Diapositiva 7: Suposiciones y dependencias](docs/presentacion/07.jpg)
+![Diapositiva 8: Tecnologías y servidores](docs/presentacion/08.jpg)
+![Diapositiva 9: Evolución y versionado](docs/presentacion/09.jpg)
+![Diapositiva 10: Cierre](docs/presentacion/10.jpg)
+
+</details>
+
 ## Primeros pasos
 
 ### Instalación
